@@ -1,0 +1,53 @@
+name: Build Alpha Driving APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "**.gd"
+      - "**.tscn"
+      - "**.tres"
+      - "project.godot"
+      - "export_presets.cfg"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Export Android APK
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.8
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure Godot export templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates
+          mkdir -p ~/.config
+          if [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot ~/.config/godot
+          fi
+          if [ -d /root/.local/share/godot/export_templates/4.8.stable ]; then
+            cp -a /root/.local/share/godot/export_templates/4.8.stable ~/.local/share/godot/export_templates/4.8.stable
+          fi
+
+      - name: Validate project
+        run: godot --headless --path . --editor --quit
+
+      - name: Export debug APK
+        run: |
+          mkdir -p build/android
+          godot --headless --path . --verbose --export-debug "Android" build/android/AlphaDriving.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Alpha-Driving-Android-APK
+          path: build/android/AlphaDriving.apk
+          if-no-files-found: error
+          retention-days: 14
