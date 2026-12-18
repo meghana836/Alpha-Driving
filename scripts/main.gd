@@ -190,7 +190,7 @@ func _set_target() -> void:
 	hud.text = "Checkpoint %d / 3  •  Drive into the gold marker" % (mission_index + 1)
 
 func _spawn_traffic() -> void:
-	var lane_x := [-3.4, 3.4].pick_random()
+	var lane_x: float = [-3.4, 3.4].pick_random()
 	var traffic := _add_box(self, Vector3(lane_x, 0.8, car.global_position.z - randf_range(38.0, 52.0)), Vector3(1.7, 1.1, 3.1), Color(0.85, 0.25, 0.16), false)
 	traffic.name = "TrafficCar"
 	traffic_cars.append(traffic)
