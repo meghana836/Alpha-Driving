@@ -186,9 +186,22 @@ func _set_target() -> void:
 	hud.text = "Checkpoint %d / 3  •  Drive into the gold marker" % (mission_index + 1)
 
 func _spawn_traffic() -> void:
-	var traffic := _add_box(self, Vector3([-4.5, 4.5].pick_random(), 0.8, car.global_position.z - randf_range(25.0, 45.0)), Vector3(1.7, 1.1, 3.1), Color(0.85, 0.25, 0.16), false)
+	var lane_x := [-3.4, 3.4].pick_random()
+	var traffic := _add_box(self, Vector3(lane_x, 0.8, car.global_position.z - randf_range(38.0, 52.0)), Vector3(1.7, 1.1, 3.1), Color(0.85, 0.25, 0.16), false)
 	traffic.name = "TrafficCar"
-	get_tree().create_timer(9.0).timeout.connect(func():
-		if is_instance_valid(traffic):
+	traffic_cars.append(traffic)
+
+func _update_traffic(delta: float) -> void:
+	for traffic in traffic_cars.duplicate():
+		if not is_instance_valid(traffic):
+			traffic_cars.erase(traffic)
+			continue
+		traffic.position.z -= 8.0 * delta
+		if traffic.global_position.distance_to(car.global_position) < 2.7 and collision_cooldown <= 0.0:
+			car.current_speed *= 0.25
+			score = maxi(0, score - 25)
+			hud.text = "TRAFFIC COLLISION  -25  |  SCORE %d" % score
+			collision_cooldown = 1.5
+		if traffic.global_position.z > car.global_position.z + 12.0:
+			traffic_cars.erase(traffic)
 			traffic.queue_free()
-	)
