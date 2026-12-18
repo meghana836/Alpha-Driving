@@ -13,6 +13,8 @@ var target_points := [
 ]
 var target_marker: MeshInstance3D
 var traffic_timer := 0.0
+var traffic_cars: Array[MeshInstance3D] = []
+var collision_cooldown := 0.0
 
 func _ready() -> void:
 	_build_world()
@@ -30,9 +32,11 @@ func _process(delta: float) -> void:
 	speed_label.text = "SPEED  %03d km/h" % int(car.velocity.length() * 3.6)
 
 	traffic_timer += delta
-	if traffic_timer > 4.0:
+	collision_cooldown = maxf(0.0, collision_cooldown - delta)
+	if traffic_timer > 3.0:
 		traffic_timer = 0.0
 		_spawn_traffic()
+	_update_traffic(delta)
 
 	if target_marker and car.global_position.distance_to(target_marker.global_position) < 5.0:
 		score += 100
